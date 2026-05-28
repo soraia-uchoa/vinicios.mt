@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Planilha Escolar</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+
+    *{
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body{
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(to bottom right, #eef2ff, #f8fafc);
+      min-height: 100vh;
+      padding: 40px;
+      color: #0f172a;
+    }
+
+    .container{
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .topo{
+      margin-bottom: 25px;
+    }
+
+    h1{
+      font-size: 34px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .subtitulo{
+      color: #64748b;
+      margin-top: 6px;
+      font-size: 15px;
+    }
+
+    .card{
+      background: white;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+
+    .formulario{
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 15px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .formulario input{
+      padding: 15px;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 14px;
+    }
+
+    .formulario input:focus{
+      outline: none;
+      border-color: #6366f1;
+      background: white;
+    }
+
+    .formulario button{
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: white;
+      border: none;
+      padding: 15px 22px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .formulario button:hover{
+      transform: translateY(-2px);
+    }
+
+    .tabela-box{
+      overflow-x: auto;
+    }
+
+    table{
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th{
+      background: #f8fafc;
+      color: #64748b;
+      padding: 18px;
+      text-align: left;
+      font-size: 13px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    td{
+      padding: 18px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 14px;
+    }
+
+    tr:hover{
+      background: #f8fafc;
+    }
+
+    .nome-aluno{
+      font-weight: 600;
+    }
+
+    .tag-turma{
+      background: #e0e7ff;
+      color: #4338ca;
+      padding: 7px 14px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .nota{
+      font-weight: 700;
+    }
+
+    .aprovado{
+      background: #dcfce7;
+      color: #166534;
+      padding: 7px 14px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .reprovado{
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 7px 14px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .btn-remover{
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btn-remover:hover{
+      background: #dc2626;
+    }
+
+    @media(max-width: 900px){
+
+      .formulario{
+        grid-template-columns: 1fr;
+      }
+
+      body{
+        padding: 20px;
+      }
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <div class="container">
+
+    <div class="topo">
+
+      <h1>Planilha Escolar</h1>
+
+      <p class="subtitulo">
+        Controle de alunos, turmas e notas
+      </p>
+
+    </div>
+
+    <div class="card">
+
+      <div class="formulario">
+
+        <input 
+          type="text" 
+          id="nome"
+          placeholder="Nome do aluno"
+        >
+
+        <input 
+          type="text" 
+          id="turma"
+          placeholder="Turma"
+        >
+
+        <input 
+          type="number"
+          id="nota"
+          placeholder="Nota"
+          min="0"
+          max="10"
+        >
+
+        <button onclick="adicionarAluno()">
+          + Adicionar
+        </button>
+
+      </div>
+
+      <div class="tabela-box">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>Aluno</th>
+              <th>Turma</th>
+              <th>Nota</th>
+              <th>Status</th>
+              <th>Ação</th>
+            </tr>
+
+          </thead>
+
+          <tbody id="tabela"></tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  </div>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  const tabela = document.getElementById("tabela");
+
+  const inputNome = document.getElementById("nome");
+  const inputTurma = document.getElementById("turma");
+  const inputNota = document.getElementById("nota");
+
+  carregarAlunos();
+
+  window.adicionarAluno = function(){
+
+    const nome = inputNome.value.trim();
+    const turma = inputTurma.value.trim();
+    const nota = inputNota.value;
+
+    if(nome === "" || turma === "" || nota === ""){
+      alert("Preencha todos os campos!");
+      return;
+    }
+
+    if(nota < 0 || nota > 10){
+      alert("A nota deve ser entre 0 e 10!");
+      return;
+    }
+
+    const alunos = pegarAlunos();
+
+    alunos.push({
+      nome: nome,
+      turma: turma,
+      nota: Number(nota)
+    });
+
+    salvarAlunos(alunos);
+
+    carregarAlunos();
+
+    limparCampos();
+
+  };
+
+  function carregarAlunos(){
+
+    tabela.innerHTML = "";
+
+    const alunos = pegarAlunos();
+
+    alunos.forEach((aluno, index) => {
+
+      const status = aluno.nota >= 7
+      ? `<span class="aprovado">Aprovado</span>`
+      : `<span class="reprovado">Reprovado</span>`;
+
+      tabela.innerHTML += `
+
+        <tr>
+
+          <td class="nome-aluno">
+            ${aluno.nome}
+          </td>
+
+          <td>
+            <span class="tag-turma">
+              ${aluno.turma}
+            </span>
+          </td>
+
+          <td class="nota">
+            ${aluno.nota.toFixed(1)}
+          </td>
+
+          <td>
+            ${status}
+          </td>
+
+          <td>
+
+            <button
+              class="btn-remover"
+              onclick="removerAluno(${index})"
+            >
+              Remover
+            </button>
+
+          </td>
+
+        </tr>
+
+      `;
+
+    });
+
+  }
+
+  window.removerAluno = function(index){
+
+    const confirmar = confirm(
+      "Deseja remover este aluno?"
+    );
+
+    if(!confirmar){
+      return;
+    }
+
+    const alunos = pegarAlunos();
+
+    alunos.splice(index, 1);
+
+    salvarAlunos(alunos);
+
+    carregarAlunos();
+
+  };
+
+  function pegarAlunos(){
+
+    return JSON.parse(
+      localStorage.getItem("planilhaEscolar")
+    ) || [];
+
+  }
+
+  function salvarAlunos(alunos){
+
+    localStorage.setItem(
+      "planilhaEscolar",
+      JSON.stringify(alunos)
+    );
+
+  }
+
+  function limparCampos(){
+
+    inputNome.value = "";
+    inputTurma.value = "";
+    inputNota.value = "";
+
+  }
+
+  document.addEventListener("keydown", (event) => {
+
+    if(event.key === "Enter"){
+      adicionarAluno();
+    }
+
+  });
+
+});
+
+</script>
+
+</body>
+</html>
